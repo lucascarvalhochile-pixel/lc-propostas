@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHERPA · simulação da tela do DP</title>
+<style>
+:root{color-scheme:light;
+ --deep:#0100FE;--mid:#001228;--s3:#01109E;--papel:#F4F6FB;--linha:#E3E8F3;
+ --fraco:#5A6578;--mfraco:#8C96A8;--amar:#B98600;--amarbg:#F6EBCF;--ruim:#7A5200;--ruimbg:#F3E4C2;
+ --verde:#138A43;--verdebg:#E3F3E9;--azul:#1E88E5;--bolha:#E8F3FF;
+ --disp:"Archivo Black","Arial Black",Impact,sans-serif;
+ --corpo:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--mid);font-family:var(--corpo);font-size:14px;line-height:1.5}
+
+/* -------- guia -------- */
+.guia{position:sticky;top:0;z-index:40;background:var(--mid);color:#fff;padding:12px 20px;
+ display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:3px solid var(--deep)}
+.guia .pass{font-family:var(--disp);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7FA6FF;white-space:nowrap}
+.guia .txt{font-size:13.5px;flex:1;min-width:220px}
+.guia .txt b{color:#fff}
+.guia button{font-family:var(--corpo);font-weight:800;font-size:12.5px;border:0;border-radius:9px;
+ padding:8px 14px;cursor:pointer;background:#fff;color:var(--mid)}
+.guia button.g{background:transparent;color:#9FB6DA;border:1px solid rgba(255,255,255,.28)}
+.guia button:disabled{opacity:.35;cursor:default}
+.bolinhas{display:flex;gap:5px}
+.bolinhas i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.28);display:block}
+.bolinhas i.on{background:#2BE07A}
+
+/* -------- topo do painel -------- */
+.topo{background:var(--papel);border-bottom:1px solid var(--linha);padding:11px 20px;
+ display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topo .t{font-family:var(--disp);font-size:13px;text-transform:uppercase}
+.topo .quem{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--fraco)}
+.sino{position:relative;background:#fff;border:1px solid var(--linha);border-radius:9px;
+ padding:6px 11px;cursor:pointer;font-size:15px}
+.sino .b{position:absolute;top:-6px;right:-6px;background:var(--deep);color:#fff;font-size:10px;
+ font-weight:800;min-width:18px;height:18px;border-radius:9px;display:none;align-items:center;justify-content:center;padding:0 4px}
+.sino.tem .b{display:flex}
+.sino.tem{animation:pisca 1.1s ease-in-out infinite}
+@keyframes pisca{0%,100%{box-shadow:0 0 0 0 rgba(1,0,254,0)}50%{box-shadow:0 0 0 6px rgba(1,0,254,.14)}}
+
+.wrap{max-width:1060px;margin:0 auto;padding:18px 20px 90px}
+.aviso{background:var(--amarbg);border:1px solid #E6D3A8;border-radius:11px;padding:10px 14px;
+ font-size:12.5px;color:#6B4E00;margin-bottom:16px}
+h3{font-family:var(--disp);font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mfraco);margin:0 0 9px}
+
+table{width:100%;border-collapse:collapse;border:1px solid var(--linha);border-radius:12px;overflow:hidden}
+th{text-align:left;font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+ color:var(--mfraco);padding:9px 10px;border-bottom:1px solid var(--linha);background:var(--papel)}
+td{padding:9px 10px;border-bottom:1px solid var(--papel);font-size:13px;vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.alvo td{background:var(--amarbg)}
+tr.ap td{background:var(--papel)}
+
+button.ac{font-family:var(--corpo);font-weight:800;font-size:12px;border:1px solid var(--linha);
+ border-radius:8px;padding:6px 11px;cursor:pointer;background:#fff;color:var(--mid)}
+button.pri{background:var(--deep);color:#fff;border-color:var(--deep)}
+button.ac:disabled{opacity:.45;cursor:default}
+.pulsa{position:relative}
+.pulsa:after{content:"";position:absolute;inset:-4px;border-radius:11px;border:2px solid var(--deep);
+ animation:anel 1.3s ease-out infinite;pointer-events:none}
+@keyframes anel{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.14)}}
+
+.chip{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px}
+.chip.ab{background:var(--ruimbg);color:var(--ruim)}
+.chip.ok{background:var(--verdebg);color:var(--verde)}
+
+/* -------- modal -------- */
+.ov{position:fixed;inset:0;background:rgba(0,18,40,.5);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.ov.on{display:flex}
+.mod{background:#fff;border-radius:16px;padding:20px 22px;width:min(520px,100%)}
+.mod h4{font-family:var(--disp);font-size:13px;text-transform:uppercase;margin:0 0 3px}
+.mod .s{font-size:12.5px;color:var(--fraco);margin-bottom:14px}
+label{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mfraco);margin:12px 0 5px}
+select,textarea,input[type=text]{width:100%;font-family:var(--corpo);font-size:13.5px;padding:9px 11px;
+ border:1px solid var(--linha);border-radius:9px;background:#fff;color:var(--mid)}
+textarea{min-height:76px;resize:vertical}
+.err{color:var(--ruim);font-size:12.5px;margin-top:8px;min-height:17px}
+
+/* -------- thread -------- */
+.thread{border:1px solid var(--linha);border-radius:14px;overflow:hidden;margin-top:18px}
+.thread .cab{background:var(--mid);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.thread .cab .n{font-family:var(--disp);font-size:13px}
+.thread .cab .m{font-size:11.5px;color:#8FA8CE;margin-left:auto}
+.msgs{padding:16px;background:var(--papel);display:flex;flex-direction:column;gap:11px;min-height:150px}
+.m{max-width:74%;padding:9px 12px;border-radius:12px;font-size:13px;position:relative}
+.m.eu{background:var(--bolha);border-bottom-right-radius:3px;margin-left:auto}
+.m.ele{background:#fff;border:1px solid var(--linha);border-bottom-left-radius:3px}
+.m .q{font-size:10.5px;font-weight:800;color:var(--mfraco);margin-bottom:3px}
+.m .h{font-size:10px;color:var(--mfraco);text-align:right;margin-top:4px;display:flex;gap:4px;justify-content:flex-end;align-items:center}
+.tick{font-size:12px;letter-spacing:-2px;color:var(--mfraco)}
+.tick.lido{color:var(--azul)}
+.resp{padding:12px 16px;background:#fff;border-top:1px solid var(--linha);display:flex;gap:9px}
+.resp input{flex:1}
+.vazio{padding:26px;text-align:center;color:var(--fraco);font-size:13px}
+
+.nota{background:var(--papel);border-left:4px solid var(--deep);border-radius:0 11px 11px 0;padding:13px 16px;margin-top:16px;font-size:13px}
+.nota b{color:var(--deep)}
+.fim{background:var(--verdebg);border:1px solid #BEE3CD;border-radius:14px;padding:18px 20px;margin-top:18px}
+.fim h4{font-family:var(--disp);font-size:13px;text-transform:uppercase;margin:0 0 7px;color:var(--verde)}
+.fim ul{margin:8px 0 0;padding-left:18px;font-size:13px}
+.fim li{margin:4px 0}
+</style>
+</head>
+<body>
+
+<div class="guia">
+  <span class="pass" id="gp">Passo 1 de 6</span>
+  <span class="txt" id="gt"></span>
+  <span class="bolinhas" id="gb"></span>
+  <button class="g" id="bv" onclick="volta()">Voltar</button>
+  <button id="bp" onclick="avanca()">Próximo</button>
+  <button class="g" onclick="reinicia()">Recomeçar</button>
+</div>
+
+<div class="topo">
+  <span class="t">SHERPA · Conferência de vendas</span>
+  <span class="quem">
+    <span id="euq">Jessica · DP</span>
+    <span class="sino" id="sino" onclick="abreSino()">🔔<span class="b" id="sinon">1</span></span>
+  </span>
+</div>
+
+<div class="wrap">
+  <div class="aviso"><b>Simulação.</b> Nada aqui é real e nada é salvo. É pra você clicar à vontade e ver como o processo funciona de ponta a ponta.</div>
+
+  <h3 id="tt">Vendas de novembro</h3>
+  <table>
+    <tr><th>Venda</th><th>Data</th><th>Vendedor</th><th>Cliente</th><th class="n">Valor</th><th>Situação</th><th></th></tr>
+    <tbody id="tb"></tbody>
+  </table>
+
+  <div id="painel"></div>
+  <div id="final"></div>
+</div>
+
+<div class="ov" id="ov"><div class="mod">
+  <h4>Apontar inconsistência</h4>
+  <div class="s" id="ms"></div>
+  <label>O que está errado</label>
+  <select id="mot">
+    <option>Valor divergente</option>
+    <option>Vendedor errado</option>
+    <option>Destino errado</option>
+    <option>Venda duplicada</option>
+    <option>Cliente trocado</option>
+    <option>Data errada</option>
+    <option>Venda cancelada ainda contando</option>
+    <option>Outro</option>
+  </select>
+  <label>Detalhe</label>
+  <textarea id="obs" placeholder="O que você viu, e o que deveria estar lá."></textarea>
+  <div class="err" id="er"></div>
+  <div style="display:flex;gap:9px;justify-content:flex-end;margin-top:13px">
+    <button class="ac" onclick="fecha()">Cancelar</button>
+    <button class="ac pri" id="benv" onclick="enviar()">Enviar</button>
+  </div>
+</div></div>
+
+<script>
+var $ = function(s){ return document.querySelector(s); };
+var esc = function(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+var BRL = function(n){ return 'R$ ' + Math.round(n).toLocaleString('pt-BR'); };
+
+// Dados FICTICIOS de proposito. A tela e pra circular, e nome de cliente real
+// nao sai da casa num link. Os numeros de venda tambem sao inventados.
+var VENDAS = [
+  {v:'90012', d:'26/11', vend:'Vendedora A', cli:'Cliente Exemplo 1', val:0,     real:18234},
+  {v:'90008', d:'25/11', vend:'Vendedora B', cli:'Cliente Exemplo 2', val:11000, real:11000},
+  {v:'89995', d:'23/11', vend:'Vendedora C', cli:'Agência Exemplo',   val:38784, real:38784},
+  {v:'89981', d:'22/11', vend:'Vendedora D', cli:'Cliente Exemplo 3', val:16821, real:16821}
+];
+var ALVO = '90012';
+
+var PASSOS = [
+  {t:'Esta é a sua tela. Você vê as vendas do mês, as mesmas que a gestão vê, e mais nada do painel. A venda <b>90012</b> está destacada: ela aparece com valor <b>R$ 0</b>, e isso não bate. Clica em <b>Apontar</b> na linha dela.',
+   espera:'apontar'},
+  {t:'Escolhe <b>o que está errado</b> na lista, escreve o detalhe e clica em <b>Enviar</b>. O detalhe é o que faz a pessoa do outro lado resolver sem ter que te ligar.',
+   espera:'enviar'},
+  {t:'Pronto. O aviso saiu pra gestão. Repara no <b>✓ cinza</b>: quer dizer <b>enviado</b>, ninguém abriu ainda. Clica em <b>Próximo</b> pra ver o que acontece quando ele abre.',
+   acao:'entregue'},
+  {t:'Agora está <b>✓✓ azul</b>, com a hora: o gerente <b>leu</b>. É igual ao WhatsApp, e a coluna <b>Situação</b> mostra isso na lista também, sem você precisar abrir.',
+   acao:'lido'},
+  {t:'O gerente respondeu aqui mesmo, dentro da venda. A conversa fica <b>presa à venda 90012</b>, não some num grupo e não vira print. Agora <b>responde ele</b> no campo de baixo.',
+   acao:'resposta', espera:'responder'},
+  {t:'Você respondeu, e ele recebe a notificação dele do mesmo jeito. Quando a correção for feita, o gerente fecha e a venda sai da sua lista de pendências.',
+   acao:'resolve'}
+];
+
+var P = 0, AP = null, SELEC = null;
+
+function pintaTabela(){
+  $('#tb').innerHTML = VENDAS.map(function(x){
+    var alvo = (x.v === ALVO && P === 0 && !AP);
+    var tem  = (AP && AP.venda === x.v);
+    var sit  = '—';
+    if (tem) {
+      sit = (AP.status === 'resolvido')
+        ? '<span class="chip ok">resolvido</span>'
+        : '<span class="chip ab">apontada</span> ' + tickHtml(AP);
+    }
+    return '<tr class="' + (alvo ? 'alvo' : (tem ? 'ap' : '')) + '">' +
+      '<td><b>' + x.v + '</b></td><td>' + x.d + '</td><td>' + esc(x.vend) + '</td>' +
+      '<td>' + esc(x.cli) + '</td><td class="n">' + BRL(x.val) + '</td>' +
+      '<td>' + sit + '</td>' +
+      '<td>' + (tem
+        ? '<button class="ac" onclick="verThread()">Abrir conversa</button>'
+        : '<button class="ac ' + (alvo ? 'pri pulsa' : '') + '" ' +
+          (P === 0 && x.v === ALVO ? '' : 'disabled ') +
+          'onclick="abreMod(\'' + x.v + '\')">Apontar</button>') +
+      '</td></tr>';
+  }).join('');
+}
+
+function tickHtml(a){
+  if (a.lido)     return '<span class="tick lido" title="lido">✓✓</span>';
+  if (a.entregue) return '<span class="tick" title="entregue">✓✓</span>';
+  return '<span class="tick" title="enviado">✓</span>';
+}
+
+function abreMod(v){
+  if (P !== 0) return;
+  SELEC = VENDAS.filter(function(x){ return x.v === v; })[0];
+  $('#ms').textContent = 'Venda ' + SELEC.v + ' · ' + SELEC.vend + ' · ' + BRL(SELEC.val) + ' · ' + SELEC.cli;
+  $('#obs').value = 'No LCX esta venda está R$ 18.234 e aqui aparece R$ 0,00.';
+  $('#er').textContent = '';
+  $('#ov').className = 'ov on';
+  P = 1; guia();
+}
+function fecha(){ $('#ov').className = 'ov'; if (!AP) { P = 0; guia(); pintaTabela(); } }
+
+function enviar(){
+  var obs = $('#obs').value.trim();
+  if ($('#mot').value === 'Outro' && !obs) { $('#er').textContent = 'Em "Outro", escreva o que está errado.'; return; }
+  AP = { venda: SELEC.v, vend: SELEC.vend, cli: SELEC.cli, motivo: $('#mot').value, obs: obs,
+         entregue: false, lido: false, status: 'aberto',
+         msgs: [{ de: 'Jessica · DP', eu: true, txt: $('#mot').value + '. ' + obs, h: '14:32' }] };
+  $('#ov').className = 'ov';
+  P = 2; guia(); pintaTabela(); verThread();
+}
+
+function verThread(){
+  if (!AP) { $('#painel').innerHTML = ''; return; }
+  var podeResponder = (P >= 4);
+  $('#painel').innerHTML =
+    '<div class="thread"><div class="cab">' +
+      '<span class="n">Venda ' + AP.venda + ' · ' + esc(AP.motivo) + '</span>' +
+      '<span class="m">' + esc(AP.vend) + ' · ' + esc(AP.cli) + '</span>' +
+    '</div><div class="msgs" id="msgs"></div>' +
+    (podeResponder
+      ? '<div class="resp"><input type="text" id="rtxt" placeholder="Escreve sua resposta aqui">' +
+        '<button class="ac pri' + (P === 4 ? ' pulsa' : '') + '" onclick="responder()">Enviar</button></div>'
+      : '') +
+    '</div>';
+  pintaMsgs();
+}
+
+function pintaMsgs(){
+  var el = $('#msgs'); if (!el) return;
+  el.innerHTML = AP.msgs.map(function(m, i){
+    var ult = m.eu && i === AP.msgs.length - 1;
+    return '<div class="m ' + (m.eu ? 'eu' : 'ele') + '">' +
+      '<div class="q">' + esc(m.de) + '</div>' + esc(m.txt) +
+      '<div class="h">' + m.h + (m.eu ? ' ' + tickHtml(AP) : '') + '</div></div>';
+  }).join('');
+}
+
+function responder(){
+  var i = $('#rtxt'); if (!i) return;
+  var t = i.value.trim() || 'Combinado, obrigada!';
+  AP.msgs.push({ de: 'Jessica · DP', eu: true, txt: t, h: '14:41' });
+  i.value = '';
+  pintaMsgs();
+  if (P === 4) { P = 5; guia(); }
+}
+
+function abreSino(){
+  $('#sino').className = 'sino';
+  $('#sinon').textContent = '0';
+}
+
+function aplica(acao){
+  if (acao === 'entregue') { AP.entregue = true; }
+  if (acao === 'lido')     { AP.lido = true; }
+  if (acao === 'resposta') {
+    AP.msgs.push({ de: 'Gerente', eu: false,
+      txt: 'Boa, obrigado. Era lançamento com valor zerado mesmo. Já corrigi na planilha, R$ 18.234.', h: '14:38' });
+    $('#sino').className = 'sino tem'; $('#sinon').textContent = '1';
+  }
+  if (acao === 'resolve') {
+    AP.status = 'resolvido';
+    AP.msgs.push({ de: 'Gerente', eu: false, txt: 'Marquei como resolvido. Valeu!', h: '14:43' });
+  }
+  pintaTabela(); verThread();
+}
+
+function guia(){
+  var p = PASSOS[Math.min(P, PASSOS.length - 1)];
+  $('#gp').textContent = 'Passo ' + Math.min(P + 1, PASSOS.length) + ' de ' + PASSOS.length;
+  $('#gt').innerHTML = p.t;
+  $('#gb').innerHTML = PASSOS.map(function(_, i){ return '<i class="' + (i <= P ? 'on' : '') + '"></i>'; }).join('');
+  $('#bv').disabled = (P === 0);
+  $('#bp').disabled = !!p.espera;
+  $('#bp').textContent = (P === PASSOS.length - 1) ? 'Concluir' : 'Próximo';
+}
+
+function avanca(){
+  if (P >= PASSOS.length - 1) { conclui(); return; }
+  P++;
+  var p = PASSOS[P];
+  if (p.acao) aplica(p.acao);
+  guia();
+}
+function volta(){ if (P > 0) { P--; guia(); } }
+
+function conclui(){
+  aplica('resolve');
+  $('#final').innerHTML =
+    '<div class="fim"><h4>É isso. Em quatro cliques.</h4>' +
+    '<div>Você achou a venda, apontou o erro, viu que foi lido e conversou ali mesmo. Nada de print, nada de grupo, nada de "você viu minha mensagem?".</div>' +
+    '<ul>' +
+    '<li><b>✓ cinza</b> é enviado. <b>✓✓ azul</b> é lido, com a hora.</li>' +
+    '<li>A conversa fica presa à venda, então em janeiro dá pra abrir e ver o que foi combinado.</li>' +
+    '<li>Você recebe notificação quando respondem, e quem decide recebe quando você aponta.</li>' +
+    '<li>Você vê só a parte das vendas. O resto do painel não abre pra esse acesso.</li>' +
+    '</ul></div>' +
+    '<div class="nota"><b>O que ainda não está decidido.</b> Se o vendedor também entra na conversa ou se fica só entre você e a gestão. ' +
+    'Hoje a simulação mostra só você e o gerente, que é o mais seguro: o apontamento é suspeita, e a pessoa não é cobrada antes de alguém conferir.</div>';
+  $('#bp').disabled = true;
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+function reinicia(){
+  P = 0; AP = null; SELEC = null;
+  $('#final').innerHTML = ''; $('#painel').innerHTML = '';
+  $('#sino').className = 'sino'; $('#sinon').textContent = '0';
+  $('#ov').className = 'ov';
+  guia(); pintaTabela();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$('#obs').addEventListener('input', function(){ $('#er').textContent = ''; });
+guia(); pintaTabela();
+</script>
+</body>
+</html>
