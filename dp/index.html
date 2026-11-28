@@ -150,8 +150,10 @@ textarea{min-height:76px;resize:vertical}
     <option>Venda cancelada ainda contando</option>
     <option>Outro</option>
   </select>
-  <label>Detalhe</label>
+  <label id="lbobs">Detalhe</label>
   <textarea id="obs" placeholder="O que você viu, e o que deveria estar lá."></textarea>
+  <div id="dicaobs" style="display:none;font-size:11.5px;color:var(--fraco);margin-top:5px">
+    Como você escolheu Outro, este texto é o que vai chegar como motivo.</div>
   <div class="err" id="er"></div>
   <div style="display:flex;gap:9px;justify-content:flex-end;margin-top:13px">
     <button class="ac" onclick="fecha()">Cancelar</button>
@@ -178,7 +180,7 @@ var ALVO = '90012';
 var PASSOS = [
   {t:'Esta é a sua tela. Você vê as vendas do mês, as mesmas que a gestão vê, e mais nada do painel. A venda <b>90012</b> está destacada: ela aparece com valor <b>R$ 0</b>, e isso não bate. Clica em <b>Apontar</b> na linha dela.',
    espera:'apontar'},
-  {t:'Escolhe <b>o que está errado</b> na lista, escreve o detalhe e clica em <b>Enviar</b>. O detalhe é o que faz a pessoa do outro lado resolver sem ter que te ligar.',
+  {t:'Escolhe <b>o que está errado</b> na lista, escreve o detalhe e clica em <b>Enviar</b>. O detalhe é o que faz a pessoa do outro lado resolver sem ter que te ligar. Se escolher <b>Outro</b>, o que você escrever vira o próprio motivo.',
    espera:'enviar'},
   {t:'Pronto. O aviso saiu pra gestão. Repara no <b>✓ cinza</b>: quer dizer <b>enviado</b>, ninguém abriu ainda. Clica em <b>Próximo</b> pra ver o que acontece quando ele abre.',
    acao:'entregue'},
@@ -227,6 +229,8 @@ function abreMod(v){
   $('#ms').textContent = 'Venda ' + SELEC.v + ' · ' + SELEC.vend + ' · ' + BRL(SELEC.val) + ' · ' + SELEC.cli;
   $('#obs').value = 'No LCX esta venda está R$ 18.234 e aqui aparece R$ 0,00.';
   $('#er').textContent = '';
+  $('#mot').selectedIndex = 0;
+  ajustaMotivo();
   $('#ov').className = 'ov on';
   P = 1; guia();
 }
@@ -235,9 +239,15 @@ function fecha(){ $('#ov').className = 'ov'; if (!AP) { P = 0; guia(); pintaTabe
 function enviar(){
   var obs = $('#obs').value.trim();
   if ($('#mot').value === 'Outro' && !obs) { $('#er').textContent = 'Em "Outro", escreva o que está errado.'; return; }
-  AP = { venda: SELEC.v, vend: SELEC.vend, cli: SELEC.cli, motivo: $('#mot').value, obs: obs,
+  // "Outro" sozinho nao diz nada pra quem recebe o aviso. Quando ela escolhe Outro,
+  // o rotulo passa a ser O QUE ELA ESCREVEU; a escolha original fica guardada
+  // separada, pra depois dar pra contar quantos apontamentos foram de cada tipo.
+  var escolha = $('#mot').value;
+  var rotulo = (escolha === 'Outro') ? obs.replace(/\s+/g, ' ').slice(0, 60) : escolha;
+  AP = { venda: SELEC.v, vend: SELEC.vend, cli: SELEC.cli, escolha: escolha, motivo: rotulo, obs: obs,
          entregue: false, lido: false, status: 'aberto',
-         msgs: [{ de: 'Jessica · DP', eu: true, txt: $('#mot').value + '. ' + obs, h: '14:32' }] };
+         msgs: [{ de: 'Jessica · DP', eu: true,
+                  txt: (escolha === 'Outro' ? obs : escolha + '. ' + obs), h: '14:32' }] };
   $('#ov').className = 'ov';
   P = 2; guia(); pintaTabela(); verThread();
 }
@@ -343,6 +353,20 @@ function reinicia(){
 }
 
 $('#obs').addEventListener('input', function(){ $('#er').textContent = ''; });
+
+// Em "Outro", o campo deixa de ser "detalhe" e vira o proprio motivo: muda o
+// rotulo e o texto de ajuda, pra ela entender na hora que aquilo e o que vai
+// aparecer pro gerente.
+function ajustaMotivo(){
+  var outro = ($('#mot').value === 'Outro');
+  $('#lbobs').textContent = outro ? 'Escreva o motivo' : 'Detalhe';
+  $('#obs').placeholder = outro
+    ? 'Isso vai aparecer como o motivo do apontamento.'
+    : 'O que você viu, e o que deveria estar lá.';
+  $('#dicaobs').style.display = outro ? '' : 'none';
+  $('#er').textContent = '';
+}
+$('#mot').addEventListener('change', ajustaMotivo);
 guia(); pintaTabela();
 </script>
 </body>
