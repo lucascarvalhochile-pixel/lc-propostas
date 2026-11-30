@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHERPA · o que você quer na ferramenta nova</title>
+<style>
+:root{--deep:#0100FE;--mid:#001228;--s3:#01109E;--papel:#F4F6FB;--linha:#E3E8F3;
+--fraco:#5A6578;--mfraco:#8C96A8;--amar:#B98600;--amarbg:#F6EBCF;--verde:#138A43;--verdebg:#E3F3E9;
+--disp:"Archivo Black","Arial Black",Impact,sans-serif;
+--corpo:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);font-family:var(--corpo);color:var(--mid);font-size:14px;line-height:1.5}
+.sim{background:var(--amarbg);border-bottom:1px solid #E6D3A8;padding:8px 20px;font-size:12.5px;color:#6B4E00;text-align:center}
+header{background:var(--mid);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .t{font-family:var(--disp);font-size:15px;text-transform:uppercase}
+header .q{font-size:12px;color:#8FA8CE;margin-left:auto}
+.wrap{max-width:720px;margin:0 auto;padding:20px 20px 90px}
+.aviso{background:#fff;border:1px solid var(--linha);border-left:4px solid var(--deep);
+ border-radius:0 12px 12px 0;padding:14px 16px;font-size:13.5px;margin-bottom:8px}
+.prog{position:sticky;top:0;z-index:5;background:var(--papel);padding:10px 0 12px}
+.prog .bar{height:6px;border-radius:999px;background:var(--linha);overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--deep);transition:width .25s}
+.prog .txt{font-size:11.5px;color:var(--fraco);margin-top:6px}
+.q{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.q.ok{border-color:#BEE3CD}
+.cab{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.cab .id{font-family:var(--disp);font-size:10px;color:var(--mfraco);letter-spacing:.08em}
+.ob{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+ background:#E8EAFF;color:var(--deep);padding:2px 7px;border-radius:5px}
+.op{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+ background:var(--papel);color:var(--mfraco);padding:2px 7px;border-radius:5px}
+.tit{font-size:15px;font-weight:600;line-height:1.35}
+.aj{font-size:12.5px;color:var(--fraco);margin-top:5px}
+.op1{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:9px;
+ cursor:pointer;margin-top:6px;border:1px solid transparent}
+.op1:hover{background:var(--papel)}
+.op1 input{margin-top:3px;accent-color:var(--deep);width:16px;height:16px;flex:none}
+.op1 span{font-size:13.5px}
+.nota{display:flex;align-items:center;gap:14px;margin-top:12px}
+.nota input{flex:1;accent-color:var(--deep)}
+.nota b{font-family:var(--disp);font-size:22px;min-width:30px;text-align:right}
+textarea{width:100%;margin-top:10px;font-family:var(--corpo);font-size:13.5px;padding:10px 12px;
+ border:1px solid var(--linha);border-radius:10px;resize:vertical}
+.cont{font-size:11.5px;color:var(--mfraco);margin-top:5px;text-align:right}
+.cont.ok{color:var(--verde)}
+.rod{position:sticky;bottom:0;background:linear-gradient(transparent,var(--papel) 24%);padding:18px 0 0}
+button{font-family:var(--corpo);font-weight:800;font-size:14px;border:0;border-radius:11px;
+ padding:13px 20px;cursor:pointer;background:var(--deep);color:#fff;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.erro{color:#7A5200;background:var(--amarbg);border-radius:9px;padding:9px 12px;
+ font-size:12.5px;margin-bottom:10px;display:none}
+.fim{background:var(--verdebg);border:1px solid #BEE3CD;border-radius:14px;padding:20px;text-align:center}
+.fim h3{font-family:var(--disp);font-size:14px;text-transform:uppercase;margin:0 0 6px;color:var(--verde)}
+</style></head><body>
+<div class="sim"><b>Simulação da tela.</b> É assim que a vendedora vê dentro do SHERPA. Pode responder à vontade, nada é salvo.</div>
+<header><span class="t">SHERPA · o que você quer na ferramenta nova</span><span class="q">rodada 2026-12-ferramenta</span></header>
+<div class="wrap">
+  <div class="aviso">A LC vai construir a própria ferramenta de atendimento, dentro do LCX, no mesmo lugar onde você já faz orçamento, consulta preço e cadastra cliente. Vai ser do zero, e quem decide o que entra é quem usa. Sua resposta tem o seu nome, não conta nota e não é pegadinha. Leva uns 6 minutos. As perguntas de escrever são as que valem mais: pode deixar em branco o que estiver tranquilo hoje.</div>
+  <div class="prog"><div class="bar"><i id="pb"></i></div><div class="txt" id="pt"></div></div>
+  <div id="form"><div class="q" id="q1">
+<div class="cab"><span class="id">Q1</span><span class="ob">obrigatória</span></div>
+<div class="tit">De 0 a 10, quanto as ferramentas de hoje te ajudam a vender?</div>
+<div class="aj">pensa no Zenvia e no SHERPA juntos. 0 = atrapalham mais do que ajudam · 10 = não falta nada</div>
+<div class="nota"><input type="range" min="0" max="10" value="7" oninput="nota(this)" data-q="q1"><b id="v_q1">7</b></div>
+</div>
+<div class="q" id="q2">
+<div class="cab"><span class="id">Q2</span><span class="ob">obrigatória</span></div>
+<div class="tit">Em qual momento da venda você perde mais tempo hoje?</div>
+<div class="aj">só um, o que mais pesa</div>
+<label class="op1"><input type="radio" name="q2" value="antes"><span>Do lead chegar até eu mandar a primeira mensagem</span></label>
+<label class="op1"><input type="radio" name="q2" value="entender"><span>Entender o cliente e montar o orçamento</span></label>
+<label class="op1"><input type="radio" name="q2" value="fazer"><span>Acompanhar quem não respondeu e fechar a venda</span></label>
+<label class="op1"><input type="radio" name="q2" value="depois"><span>Depois da venda: voucher, documento, pós-venda</span></label>
+</div>
+<div class="q" id="q3">
+<div class="cab"><span class="id">Q3</span><span class="ob">obrigatória</span></div>
+<div class="tit">Fora do Zenvia e do SHERPA, você usa alguma coisa SUA pra se organizar?</div>
+<div class="aj">sem julgamento nenhum. Se você precisa de um caderno, é porque falta alguma coisa no sistema, e é isso que eu quero descobrir.</div>
+<label class="op1"><input type="radio" name="q3" value="caderno"><span>Caderno ou papel</span></label>
+<label class="op1"><input type="radio" name="q3" value="celular"><span>Bloco de notas do celular</span></label>
+<label class="op1"><input type="radio" name="q3" value="planilha"><span>Uma planilha minha</span></label>
+<label class="op1"><input type="radio" name="q3" value="whats"><span>Conversa comigo mesma no WhatsApp</span></label>
+<label class="op1"><input type="radio" name="q3" value="cabeca"><span>Guardo na cabeça</span></label>
+<label class="op1"><input type="radio" name="q3" value="nada"><span>Não preciso de nada fora</span></label>
+</div>
+<div class="q" id="q4">
+<div class="cab"><span class="id">Q4</span><span class="op">opcional</span></div>
+<div class="tit">Isto o SHERPA já faz hoje. Marca só o que você REALMENTE usa na sua semana.</div>
+<div class="aj">se nunca usou ou nem sabia que existia, deixa em branco. Isso me diz se falta construir ou se falta avisar, que são problemas diferentes.</div>
+<label class="op1"><input type="checkbox" name="q4" value="esperando"><span>Ver quem está esperando resposta agora</span></label>
+<label class="op1"><input type="checkbox" name="q4" value="faca_hoje"><span>A lista do Faça hoje</span></label>
+<label class="op1"><input type="checkbox" name="q4" value="fu_n1"><span>Follow-up dos N1</span></label>
+<label class="op1"><input type="checkbox" name="q4" value="esfriando"><span>Lista de leads esfriando</span></label>
+<label class="op1"><input type="checkbox" name="q4" value="toque"><span>O botão de toque, que já manda o texto pronto</span></label>
+<label class="op1"><input type="checkbox" name="q4" value="placar5"><span>O placar de resposta em 5 minutos</span></label>
+<label class="op1"><input type="checkbox" name="q4" value="ficha"><span>A sua ficha com conversão e ticket</span></label>
+<label class="op1"><input type="checkbox" name="q4" value="nenhum"><span>Nenhum desses, eu me viro de outro jeito</span></label>
+</div>
+<div class="q" id="q5">
+<div class="cab"><span class="id">Q5</span><span class="ob">obrigatória</span></div>
+<div class="tit">MOMENTO 1 · do lead chegar até você mandar a primeira mensagem. O que a tela devia te dar que hoje ela não dá?</div>
+<div class="aj">escreve do seu jeito, não precisa ser ideia pronta. Vale &quot;queria saber X sem ter que procurar&quot;.</div>
+<textarea rows="3" placeholder="mínimo 30 caracteres"></textarea>
+<div class="cont" id="c_q5">0 de 30</div>
+</div>
+<div class="q" id="q6">
+<div class="cab"><span class="id">Q6</span><span class="op">opcional</span></div>
+<div class="tit">MOMENTO 2 · entender o cliente e montar o orçamento. O que faria isso ser mais rápido?</div>
+<div class="aj">lembra que vai ser dentro do LCX, onde o preço e o cadastro do cliente já moram. Se esse momento está tranquilo pra você, deixa em branco.</div>
+<textarea rows="3" placeholder="se estiver tranquilo hoje, pode deixar em branco"></textarea>
+</div>
+<div class="q" id="q7">
+<div class="cab"><span class="id">Q7</span><span class="op">opcional</span></div>
+<div class="tit">MOMENTO 3 · acompanhar quem não respondeu e fechar a venda. O que falta?</div>
+<div class="aj">se está tranquilo, deixa em branco.</div>
+<textarea rows="3" placeholder="se estiver tranquilo hoje, pode deixar em branco"></textarea>
+</div>
+<div class="q" id="q8">
+<div class="cab"><span class="id">Q8</span><span class="op">opcional</span></div>
+<div class="tit">MOMENTO 4 · depois da venda: voucher, documento, pós-venda. O que falta?</div>
+<div class="aj">se está tranquilo, deixa em branco.</div>
+<textarea rows="3" placeholder="se estiver tranquilo hoje, pode deixar em branco"></textarea>
+</div>
+<div class="q" id="q9">
+<div class="cab"><span class="id">Q9</span><span class="ob">obrigatória</span></div>
+<div class="tit">Se a tela da conversa mostrasse TRÊS coisas do cliente sozinha, sem você procurar, quais três você escolheria?</div>
+<div class="aj">de propósito sem lista pra marcar: quero as suas três, não as minhas. Pode ser qualquer coisa.</div>
+<textarea rows="3" placeholder="mínimo 25 caracteres"></textarea>
+<div class="cont" id="c_q9">0 de 25</div>
+</div>
+<div class="q" id="q10">
+<div class="cab"><span class="id">Q10</span><span class="ob">obrigatória</span></div>
+<div class="tit">O que você precisa saber no meio de um atendimento e hoje tem que PERGUNTAR PRA ALGUÉM ou procurar em outro lugar?</div>
+<div class="aj">cada vez que você pergunta pra uma colega é uma tela que falta.</div>
+<textarea rows="3" placeholder="mínimo 30 caracteres"></textarea>
+<div class="cont" id="c_q10">0 de 30</div>
+</div>
+<div class="q" id="q11">
+<div class="cab"><span class="id">Q11</span><span class="ob">obrigatória</span></div>
+<div class="tit">Conta uma vez, NESTA SEMANA, em que a ferramenta te fez perder tempo ou perder uma venda.</div>
+<div class="aj">o que você estava fazendo, o que travou e como contornou. Caso real vale mais que opinião. Se não teve nenhuma, escreve isso mesmo: é resposta válida.</div>
+<textarea rows="4" placeholder="mínimo 40 caracteres"></textarea>
+<div class="cont" id="c_q11">0 de 40</div>
+</div>
+<div class="q" id="q12">
+<div class="cab"><span class="id">Q12</span><span class="op">opcional</span></div>
+<div class="tit">Qualquer outra coisa que você queira que exista e não coube nas perguntas acima.</div>
+<div class="aj">essa é a parte que eu mais leio. Pode ser coisa pequena: as pequenas são as que mais aparecem no dia.</div>
+<textarea rows="4" placeholder="se estiver tranquilo hoje, pode deixar em branco"></textarea>
+</div></div>
+  <div class="rod">
+    <div class="erro" id="err"></div>
+    <button id="env" onclick="enviar()">Enviar minhas respostas</button>
+  </div>
+  <div id="fim"></div>
+</div>
+<script>
+var SPEC = [{"id": "q1", "tipo": "nota", "obrig": true, "min_chars": 0}, {"id": "q2", "tipo": "uma", "obrig": true, "min_chars": 0}, {"id": "q3", "tipo": "uma", "obrig": true, "min_chars": 0}, {"id": "q4", "tipo": "varias", "obrig": false, "min_chars": 0}, {"id": "q5", "tipo": "texto", "obrig": true, "min_chars": 30}, {"id": "q6", "tipo": "texto", "obrig": false, "min_chars": 0}, {"id": "q7", "tipo": "texto", "obrig": false, "min_chars": 0}, {"id": "q8", "tipo": "texto", "obrig": false, "min_chars": 0}, {"id": "q9", "tipo": "texto", "obrig": true, "min_chars": 25}, {"id": "q10", "tipo": "texto", "obrig": true, "min_chars": 30}, {"id": "q11", "tipo": "texto", "obrig": true, "min_chars": 40}, {"id": "q12", "tipo": "texto", "obrig": false, "min_chars": 0}];
+function nota(el){
+  document.getElementById('v_'+el.dataset.q).textContent = el.value;
+  var c = document.getElementById('q12');
+  if(c) c.style.display = (+el.value < 7) ? '' : 'none';
+  prog();
+}
+function val(id){
+  var q = SPEC.find(function(x){return x.id===id;});
+  var el = document.getElementById(id);
+  if(q.tipo==='nota') return el.querySelector('input').value;
+  if(q.tipo==='uma'){ var r = el.querySelector('input:checked'); return r?r.value:null; }
+  if(q.tipo==='varias') return [].slice.call(el.querySelectorAll('input:checked')).map(function(i){return i.value;});
+  return el.querySelector('textarea').value.trim();
+}
+function visivel(id){ var e=document.getElementById(id); return e && e.style.display!=='none'; }
+function prog(){
+  var falta = [], feitas = 0, total = 0;
+  SPEC.forEach(function(q){
+    if(!visivel(q.id)) return;
+    var v = val(q.id);
+    var preenchida = (q.tipo==='varias') ? v.length>0 : (q.tipo==='texto' ? v.length >= (q.min_chars||1) : v!==null);
+    if(q.obrig){ total++; if(preenchida) feitas++; else falta.push(q.id.toUpperCase()); }
+    var card = document.getElementById(q.id);
+    card.className = 'q' + (preenchida ? ' ok' : '');
+    if(q.tipo==='texto' && q.min_chars){
+      var c = document.getElementById('c_'+q.id);
+      if(c){ c.textContent = v.length + ' de ' + q.min_chars; c.className = 'cont' + (v.length>=q.min_chars?' ok':''); }
+    }
+  });
+  document.getElementById('pb').style.width = (total?feitas/total*100:0) + '%';
+  document.getElementById('pt').textContent = feitas + ' de ' + total + ' obrigatórias respondidas';
+  document.getElementById('env').disabled = feitas < total;
+  return falta;
+}
+document.getElementById('form').addEventListener('input', prog);
+document.getElementById('form').addEventListener('change', prog);
+function enviar(){
+  var falta = prog();
+  if(falta.length){ var e=document.getElementById('err');
+    e.style.display=''; e.textContent='Ainda falta: '+falta.join(', '); return; }
+  document.getElementById('form').style.display='none';
+  document.querySelector('.rod').style.display='none';
+  document.querySelector('.prog').style.display='none';
+  document.getElementById('fim').innerHTML =
+    '<div class="fim"><h3>Recebido, obrigado</h3>'
+    +'<div>Na tela de verdade, aqui aparece a data em que você respondeu, e a gestão passa a ver você na lista de quem já respondeu.</div></div>';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+prog();
+</script></body></html>
