@@ -242,14 +242,14 @@ function barras(el,rows,dim,tot){
   el.querySelectorAll('.bar').forEach(b=>b.onclick=()=>toggle(dim,+b.dataset.i));
 }
 function colunas(el,rows,dim,tot){
-  const n=rows.length, W=Math.max(300,Math.min(980,n*74)), H=n>10?268:230;
+  const n=rows.length, W=Math.max(340,Math.min(1020,96+n*74)), H=n>10?268:230;
   const mx=Math.max(...rows.map(r=>r.valor),1);
-  const passo=(W-46)/n, bw=Math.min(58,passo-8);
+  const L=62, passo=(W-L-16)/n, bw=Math.min(58,passo-8);
   const cabe=bw>=30, diagonal=bw<46, baseY=H-(diagonal?54:38);
   el.innerHTML=`<svg class="cv" viewBox="0 0 ${W} ${H}">
-   ${[0,.5,1].map(f=>`<line x1="34" x2="${W-6}" y1="${baseY-f*(baseY-30)}" y2="${baseY-f*(baseY-30)}" stroke="#E3E7EF"/>
-     <text x="0" y="${baseY-4-f*(baseY-30)}" font-size="9" fill="#6B7684">${kbrl(mx*f)}</text>`).join('')}
-   ${rows.map((r,i)=>{const h2=(r.valor/mx)*(baseY-30), x=40+i*passo, y=baseY-h2;
+   ${[0,.5,1].map(f=>`<line x1="${L}" x2="${W-6}" y1="${baseY-f*(baseY-30)}" y2="${baseY-f*(baseY-30)}" stroke="#E3E7EF"/>
+     <text x="2" y="${baseY+3-f*(baseY-30)}" font-size="9.5" fill="#6B7684">${kbrl(mx*f)}</text>`).join('')}
+   ${rows.map((r,i)=>{const h2=(r.valor/mx)*(baseY-30), x=L+6+i*passo, y=baseY-h2;
      const off=F[dim].size&&!F[dim].has(r.i), nm=r.nome;
      const rot = diagonal
        ? `<text x="${x+bw/2}" y="${baseY+10}" font-size="9" fill="#6B7684" text-anchor="end"
@@ -322,34 +322,46 @@ const DESENHO={barra:barras,coluna:colunas,pizza:pizza,linha:linha,tabela:tabela
 /* ---------------- curva do mês ---------------- */
 function curvaDia(){
   const a=porDia(mes), b=porDia(mes===0?1:0);
-  const W=640,H=186,mx=Math.max(...a,...b)*1.12||1;
-  const px=i=>26+i*(W-40)/Math.max(a.length-1,1), py=v=>H-28-(v/mx)*(H-54);
+  const W=640,H=196,mx=Math.max(...a,...b)*1.12||1;
+  const L=66;                                  // gutter da esquerda: o rotulo do eixo nao pode
+  const px=i=>L+i*(W-L-14)/Math.max(a.length-1,1), py=v=>H-28-(v/mx)*(H-54);
   const mk=arr=>arr.map((v,i)=>(i?'L':'M')+px(i).toFixed(1)+','+py(v).toFixed(1)).join(' ');
   const mxi=a.indexOf(Math.max(...a));
+  const nomeMes=mes===0?'novembro':'outubro', nomeAnt=mes===0?'outubro':'novembro';
+  const dica=(i)=>{const d=String(i+1).padStart(2,'0');
+    const ant=b[i]!==undefined?`\n${nomeAnt} dia ${d}: ${brl(b[i]||0)}`:'';
+    return `dia ${d} de ${nomeMes}: ${brl(a[i])}${ant}`};
+  const eixo=f=>`<line x1="${L}" x2="${W-6}" y1="${py(mx*f)}" y2="${py(mx*f)}" stroke="#E3E7EF"/>
+     <text x="2" y="${py(mx*f)+3}" font-size="9.5" fill="#6B7684">${kbrl(mx*f)}</text>`;
   const el=document.getElementById('v-dia');
   if(VIS.dia==='coluna'){
-    const bw=(W-46)/a.length-3;
+    const passo=(W-L-14)/a.length, bw=Math.max(5,passo-4);
     el.innerHTML=`<svg class="cv" viewBox="0 0 ${W} ${H}">
-      ${[0,.5,1].map(f=>`<line x1="26" x2="${W-6}" y1="${py(mx*f)}" y2="${py(mx*f)}" stroke="#E3E7EF"/>
-        <text x="0" y="${py(mx*f)-4}" font-size="9" fill="#6B7684">${kbrl(mx*f)}</text>`).join('')}
-      ${a.map((v,i)=>`<rect x="${px(i)-bw/2}" y="${py(v)}" width="${bw}" height="${Math.max(H-28-py(v),1)}" rx="2.5"
-         fill="${i===mxi?'#0100FE':'#7189FF'}"/>`).join('')}
+      ${[0,.5,1].map(eixo).join('')}
+      ${a.map((v,i)=>`<g class="cl"><title>${dica(i)}</title>
+         <rect x="${L+i*passo}" y="0" width="${passo}" height="${H-28}" fill="transparent"/>
+         <rect x="${L+i*passo+(passo-bw)/2}" y="${py(v)}" width="${bw}"
+               height="${Math.max(H-28-py(v),1)}" rx="2.5" fill="${i===mxi?'#0100FE':'#7189FF'}"/>
+       </g>`).join('')}
     </svg>`;
   }else{
     el.innerHTML=`<svg class="cv" viewBox="0 0 ${W} ${H}">
       <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#0100FE" stop-opacity=".24"/><stop offset="100%" stop-color="#0100FE" stop-opacity="0"/></linearGradient></defs>
-      ${[0,.5,1].map(f=>`<line x1="26" x2="${W-6}" y1="${py(mx*f)}" y2="${py(mx*f)}" stroke="#E3E7EF"/>
-        <text x="0" y="${py(mx*f)-4}" font-size="9" fill="#6B7684">${kbrl(mx*f)}</text>`).join('')}
-      <path d="${mk(a)} L${px(a.length-1).toFixed(1)},${H-28} L26,${H-28} Z" fill="url(#gr)"/>
+      ${[0,.5,1].map(eixo).join('')}
+      <path d="${mk(a)} L${px(a.length-1).toFixed(1)},${H-28} L${L},${H-28} Z" fill="url(#gr)"/>
       <path d="${mk(b)}" fill="none" stroke="#9BAEFF" stroke-width="1.6" stroke-dasharray="4 4"/>
       <path d="${mk(a)}" fill="none" stroke="#0100FE" stroke-width="2.4" stroke-linejoin="round"/>
       <circle cx="${px(mxi)}" cy="${py(a[mxi])}" r="4.5" fill="#0100FE" stroke="#fff" stroke-width="2"/>
-      <text x="${Math.min(Math.max(px(mxi),60),W-60)}" y="${py(a[mxi])-11}" font-size="10" text-anchor="middle" font-weight="700" fill="#001228">dia ${mxi+1} · ${kbrl(a[mxi])}</text>
+      <text x="${Math.min(Math.max(px(mxi),L+34),W-60)}" y="${py(a[mxi])-11}" font-size="10"
+            text-anchor="middle" font-weight="700" fill="#001228">dia ${mxi+1} · ${kbrl(a[mxi])}</text>
+      ${a.map((v,i)=>`<g class="cl"><title>${dica(i)}</title>
+         <rect x="${px(i)-(W-L-14)/a.length/2}" y="0" width="${(W-L-14)/a.length}" height="${H-28}" fill="transparent"/>
+         <circle cx="${px(i)}" cy="${py(v)}" r="7" fill="transparent"/></g>`).join('')}
     </svg>`;
   }
   el.insertAdjacentHTML('beforeend',
-    `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--cinza);margin-top:5px">
+    `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--cinza);margin-top:5px;padding-left:${L-10}px">
       <span>dia 01</span><span>dia ${Math.ceil(a.length/2)}</span><span>dia ${a.length}</span></div>`);
 }
 
