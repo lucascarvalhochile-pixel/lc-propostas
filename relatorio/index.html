@@ -221,7 +221,7 @@ function porDia(m){
   return a.slice(1,Math.max(max,28)+1);
 }
 
-function toggle(dim,i){ F[dim].has(i)?F[dim].delete(i):F[dim].add(i); pinta(); }
+function toggle(dim,i){ if(i<0)return; F[dim].has(i)?F[dim].delete(i):F[dim].add(i); pinta(); }
 
 /* ---------------- desenhos ---------------- */
 function barras(el,rows,dim,tot){
@@ -236,19 +236,23 @@ function barras(el,rows,dim,tot){
   el.querySelectorAll('.bar').forEach(b=>b.onclick=()=>toggle(dim,+b.dataset.i));
 }
 function colunas(el,rows,dim,tot){
-  const n=rows.length, W=Math.max(300,Math.min(560,n*74)), H=230;
+  const n=rows.length, W=Math.max(300,Math.min(980,n*74)), H=n>10?268:230;
   const mx=Math.max(...rows.map(r=>r.valor),1);
-  const bw=Math.min(58,(W-46)/n-8);
+  const passo=(W-46)/n, bw=Math.min(58,passo-8);
+  const cabe=bw>=30, diagonal=bw<46, baseY=H-(diagonal?54:38);
   el.innerHTML=`<svg class="cv" viewBox="0 0 ${W} ${H}">
-   ${[0,.5,1].map(f=>`<line x1="34" x2="${W-6}" y1="${H-38-f*(H-68)}" y2="${H-38-f*(H-68)}" stroke="#E3E7EF"/>
-     <text x="0" y="${H-34-f*(H-68)}" font-size="9" fill="#6B7684">${kbrl(mx*f)}</text>`).join('')}
-   ${rows.map((r,i)=>{const h=(r.valor/mx)*(H-68), x=40+i*((W-46)/n), y=H-38-h;
-     const off=F[dim].size&&!F[dim].has(r.i);
-     return `<g class="cl" data-i="${r.i}" opacity="${off?.34:1}">
-       <rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h,2)}" rx="4" fill="${cor(i)}"/>
-       <text x="${x+bw/2}" y="${y-5}" font-size="9.5" text-anchor="middle" fill="#001228" font-weight="700">${kbrl(r.valor)}</text>
-       <text x="${x+bw/2}" y="${H-24}" font-size="9" text-anchor="middle" fill="#6B7684">${r.nome.length>13?r.nome.slice(0,12)+'…':r.nome}</text>
-     </g>`}).join('')}
+   ${[0,.5,1].map(f=>`<line x1="34" x2="${W-6}" y1="${baseY-f*(baseY-30)}" y2="${baseY-f*(baseY-30)}" stroke="#E3E7EF"/>
+     <text x="0" y="${baseY-4-f*(baseY-30)}" font-size="9" fill="#6B7684">${kbrl(mx*f)}</text>`).join('')}
+   ${rows.map((r,i)=>{const h2=(r.valor/mx)*(baseY-30), x=40+i*passo, y=baseY-h2;
+     const off=F[dim].size&&!F[dim].has(r.i), nm=r.nome;
+     const rot = diagonal
+       ? `<text x="${x+bw/2}" y="${baseY+10}" font-size="9" fill="#6B7684" text-anchor="end"
+            transform="rotate(-38 ${x+bw/2} ${baseY+10})">${nm.length>16?nm.slice(0,15)+'…':nm}</text>`
+       : `<text x="${x+bw/2}" y="${baseY+14}" font-size="9" text-anchor="middle" fill="#6B7684">${nm.length>13?nm.slice(0,12)+'…':nm}</text>`;
+     return `<g class="cl" data-i="${r.i}" opacity="${off?.34:1}"><title>${nm}: ${brl(r.valor)} · ${r.n} vendas</title>
+       <rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h2,2)}" rx="4" fill="${cor(i)}"/>
+       ${cabe?`<text x="${x+bw/2}" y="${y-5}" font-size="9.5" text-anchor="middle" fill="#001228" font-weight="700">${kbrl(r.valor)}</text>`:''}
+       ${rot}</g>`}).join('')}
   </svg>`;
   el.querySelectorAll('.cl').forEach(g=>g.onclick=()=>toggle(dim,+g.dataset.i));
 }
@@ -395,13 +399,21 @@ document.querySelectorAll('.tipos').forEach(t=>{
 });
 
 /* ---------------- render ---------------- */
+const LIM={tabela:60,barra:18,coluna:12,linha:14,pizza:8};
+function topN(rows,lim){
+  if(rows.length<=lim) return rows;
+  const corte=rows.slice(0,lim-1), resto=rows.slice(lim-1);
+  return corte.concat([{i:-1,nome:`outros (${resto.length})`,
+    valor:resto.reduce((s,r)=>s+r.valor,0), n:resto.reduce((s,r)=>s+r.n,0)}]);
+}
 function pinta(){
   kpi(); chips(); curvaDia();
-  [['setor',99],['dest',9],['pag',8],['tipo',9],['exec',60]].forEach(([dim,lim])=>{
+  ['setor','dest','pag','tipo','exec'].forEach(dim=>{
     const rows=agrupa(mes,dim), tot=rows.reduce((s,r)=>s+r.valor,0);
     const el=document.getElementById('v-'+dim);
     if(!rows.length){el.innerHTML='<div class="vazio">nenhuma venda com esses filtros</div>';return}
-    DESENHO[VIS[dim]](el,rows.slice(0,lim),dim,tot);
+    const v=VIS[dim];
+    DESENHO[v](el, topN(rows, dim==='setor'||dim==='tipo'?99:(LIM[v]||12)), dim, tot);
   });
 }
 document.getElementById('per').onclick=e=>{const b=e.target.closest('button');if(!b)return;
