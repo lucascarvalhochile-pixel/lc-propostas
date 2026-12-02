@@ -31,6 +31,19 @@ h1,h2,h3,.val{font-family:'Sora','Figtree',system-ui,sans-serif}
 .chip b{font-weight:800}
 .chip span{background:#0A1A8C;color:#fff;border-radius:50%;width:15px;height:15px;display:grid;place-items:center;font-size:10px}
 .chip.limpa{background:var(--neutrobg);border-color:var(--linha);color:var(--cinza)}
+.cmpbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--linha);
+  background:var(--branco);border-radius:11px;padding:8px 13px;font:inherit;font-size:13px;
+  color:var(--cinza);cursor:pointer}
+.cmpbtn .cx{width:16px;height:16px;border-radius:5px;border:1.5px solid #C3CBD8;display:grid;
+  place-items:center;font-size:10px;color:transparent}
+.cmpbtn[aria-pressed="true"]{border-color:var(--azul);color:#0A1A8C;background:var(--azulbg);font-weight:600}
+.cmpbtn[aria-pressed="true"] .cx{background:var(--azul);border-color:var(--azul);color:#fff}
+.cmprow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:11px;
+  padding-top:11px;border-top:1px dashed var(--linha)}
+.cmprow.off{display:none}
+.janlen{font-size:12px;color:var(--cinza)}
+.janlen b{color:var(--night)}
+.janlen.alerta{color:#0A1A8C;background:var(--azulbg);border-radius:999px;padding:4px 10px;font-weight:600}
 .datas{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cinza);
   background:var(--fundo);border-radius:11px;padding:5px 10px}
 .datas input{border:1px solid var(--linha);background:var(--branco);border-radius:8px;
@@ -130,13 +143,21 @@ tbody tr{cursor:pointer} tbody tr:hover{background:#F7F9FE}
       <div class="datas">
         <span>de</span><input type="date" id="de"><span>até</span><input type="date" id="ate">
       </div>
-      <div class="sel"><select id="comp">
-        <option value="mom">vs período anterior</option>
-        <option value="yoy">vs mesmo período de 2025</option>
-        <option value="none">sem comparação</option>
-      </select></div>
+      <button class="cmpbtn" id="cmpBtn" aria-pressed="true">
+        <span class="cx">✓</span> Comparar período
+      </button>
       <input class="busca" id="q" placeholder="buscar pessoa, destino…">
       <span class="dicaf" style="border:0;margin:0;padding:0" id="resumo"></span>
+    </div>
+    <div class="cmprow" id="cmprow">
+      <div class="granseg" id="cmpModo">
+        <button data-k="mes" class="on">mês a mês</button>
+        <button data-k="ano">ano a ano</button>
+        <button data-k="livre">personalizado</button>
+      </div>
+      <div class="datas"><span>comparar com</span>
+        <input type="date" id="cde"><span>até</span><input type="date" id="cate"></div>
+      <span class="janlen" id="janlen"></span>
     </div>
     <div class="chips vazio" id="chips"></div>
   </div>
@@ -234,7 +255,8 @@ const TODAS=D.rows.map(dataDe).sort();
 const MIN=TODAS[0], MAX=TODAS[TODAS.length-1];
 
 let de=MAX.slice(0,7)+'-01', ate=MAX;
-let busca='', ordem={c:'valor',dir:-1}, comp='mom';
+let busca='', ordem={c:'valor',dir:-1};
+let compOn=true, compModo='mes', cDe=null, cAte=null;
 let gran='dia';
 const F={exec:new Set(),dest:new Set(),pag:new Set(),tipo:new Set(),setor:new Set()};
 const VIS={dia:'linha',setor:'pizza',dest:'barra',pag:'barra',tipo:'coluna',exec:'tabela'};
@@ -254,14 +276,20 @@ function passa(r,menos){
 function linhas(d1,d2,menos){
   return D.rows.filter(r=>{const x=dataDe(r);return x>=d1&&x<=d2&&passa(r,menos)});
 }
-/* janela de comparação: MESMO número de dias, terminando na véspera.
-   É o que impede o erro de comparar 30 dias contra 31 e inventar tendência. */
-function janelaComp(){
-  if(comp==='none') return null;
-  if(comp==='yoy')  return [menosAno(de), menosAno(ate)];
-  const n=dias(ate)-dias(de);
-  return [deDias(dias(de)-n-1), deDias(dias(de)-1)];
+/* ---- janela de comparação ----
+   mês a mês = mesmo dia do mês anterior · ano a ano = mesmo dia do ano anterior
+   personalizado = o que a pessoa escolher nos dois calendários             */
+const menosMes=s=>{const[a,m,d]=s.split('-').map(Number);
+  const am=m===1?a-1:a, mm=m===1?12:m-1;
+  const ult=new Date(Date.UTC(am,mm,0)).getUTCDate();
+  return iso(am,mm,Math.min(d,ult))};
+function calcComp(){
+  if(compModo==='mes'){ cDe=menosMes(de); cAte=menosMes(ate); }
+  else if(compModo==='ano'){ cDe=menosAno(de); cAte=menosAno(ate); }
+  if(!cDe) cDe=menosMes(de);
+  if(!cAte) cAte=menosMes(ate);
 }
+function janelaComp(){ if(!compOn) return null; calcComp(); return [cDe,cAte]; }
 const temRows=(d1,d2)=>D.rows.some(r=>{const x=dataDe(r);return x>=d1&&x<=d2});
 
 function agrupa(dim){
@@ -303,15 +331,14 @@ function serieComp(){
 }
 function totalComp(){
   const j=janelaComp(); if(!j) return null;
-  if(comp==='yoy'){
+  if(!temRows(j[0],j[1])){
+    // 2025 só tem o fechamento do mês guardado, não a venda linha a linha
     const filtrado=Object.values(F).some(s=>s.size)||busca;
-    if(filtrado) return null;
-    // de 2025 só existe o fechamento do mês: vale quando o período é o mês inteiro
     const k=de.slice(0,7);
-    if(de.slice(8)==='01' && ate===ultimoDoMes(k) && D.aa[k]!==undefined) return D.aa[k];
+    if(!filtrado && compModo==='ano' && de.slice(8)==='01' && ate===ultimoDoMes(k)
+       && D.aa[k]!==undefined) return D.aa[k];
     return null;
   }
-  if(!temRows(j[0],j[1])) return null;
   return linhas(j[0],j[1]).reduce((s,r)=>s+r[7],0);
 }
 function ultimoDoMes(k){
@@ -320,7 +347,8 @@ function ultimoDoMes(k){
 }
 function rotuloComp(){
   const j=janelaComp(); if(!j) return '';
-  return comp==='yoy' ? `${fmt(j[0])} a ${fmt(j[1])} de 2025` : `${fmt(j[0])} a ${fmt(j[1])}`;
+  const ano=j[0].slice(0,4)!==de.slice(0,4) ? ' de '+j[0].slice(0,4) : '';
+  return `${fmt(j[0])} a ${fmt(j[1])}${ano}`;
 }
 
 function toggle(dim,i){ if(i<0)return; F[dim].has(i)?F[dim].delete(i):F[dim].add(i); pinta(); }
@@ -459,7 +487,7 @@ function curva(){
   el.insertAdjacentHTML('beforeend',
     `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--cinza);margin-top:5px;padding-left:${L-10}px">
       <span>${a[0].rot}</span><span>${a[Math.floor(a.length/2)].rot}</span><span>${a[a.length-1].rot}</span></div>`);
-  document.getElementById('hintcurva').textContent = comp==='none' ? 'sem comparação'
+  document.getElementById('hintcurva').textContent = !compOn ? 'sem comparação'
     : (b ? `a linha clara é ${rc}` : `não tenho ${rc} na base pra comparar dia a dia`);
 }
 
@@ -467,16 +495,16 @@ function curva(){
 function kpi(){
   const A=linhas(de,ate), tA=A.reduce((s,r)=>s+r[7],0);
   const j=janelaComp();
-  const B=(j&&comp==='mom'&&temRows(j[0],j[1]))?linhas(j[0],j[1]):null;
+  const B=(j&&temRows(j[0],j[1]))?linhas(j[0],j[1]):null;
   const tB=totalComp();
   const filtrado=Object.values(F).some(s=>s.size)||busca;
   const mesInteiro = de.slice(8)==='01' && ate===ultimoDoMes(de.slice(0,7));
   const cA=(D.canc[de.slice(0,7)]||[0,0])[0], cN=(D.canc[de.slice(0,7)]||[0,0])[1];
   const rec=Math.round(tA*0.726);
   const rc=rotuloComp();
-  const pe=v=>comp==='none'?'sem comparação':(v==null?rc+': não tenho na base':rc+' · '+v);
+  const pe=v=>!compOn?'sem comparação':(v==null?rc+': não tenho na base':rc+' · '+v);
   const k=[
-   {rot:'Valor vendido',val:brl(tA),dd:tB?delta(tA,tB):'',pe:pe(tB?kbrl(tB):null),dest:1},
+   {rot:'Valor vendido',val:brl(tA),dd:(compOn&&tB)?delta(tA,tB):'',pe:pe(tB?kbrl(tB):null),dest:1},
    {rot:'Qtd de vendas',val:nf(A.length),dd:B?delta(A.length,B.length):'',pe:pe(B?nf(B.length)+' vendas':null)},
    {rot:'Ticket médio',val:A.length?brl(tA/A.length):'—',
     dd:(B&&B.length)?delta(tA/A.length,B.reduce((s,r)=>s+r[7],0)/B.length):'',
@@ -562,6 +590,7 @@ function sincroniza(){ $de.value=de; $ate.value=ate;
     if(b.disabled&&gran===g){gran='dia';}
   });
   document.querySelectorAll('#gran button').forEach(b=>b.classList.toggle('on',b.dataset.g===gran));
+  if(typeof sincComp==='function') sincComp();
 }
 function preset(p){
   const m=MAX.slice(0,7);
@@ -582,9 +611,30 @@ function mudouData(){
   sincroniza(); pinta();
 }
 $de.onchange=mudouData; $ate.onchange=mudouData;
-document.getElementById('comp').onchange=e=>{comp=e.target.value;pinta()};
-document.getElementById('gran').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-  gran=b.dataset.g;sincroniza();pinta()};
+const $cde=document.getElementById('cde'), $cate=document.getElementById('cate');
+const $cmp=document.getElementById('cmpBtn'), $crow=document.getElementById('cmprow');
+function sincComp(){
+  $cmp.setAttribute('aria-pressed', compOn?'true':'false');
+  $crow.className='cmprow'+(compOn?'':' off');
+  if(!compOn){ document.getElementById('janlen').textContent=''; return; }
+  calcComp();
+  $cde.value=cDe; $cate.value=cAte;
+  document.querySelectorAll('#cmpModo button').forEach(b=>b.classList.toggle('on',b.dataset.k===compModo));
+  const n1=dias(ate)-dias(de)+1, n2=dias(cAte)-dias(cDe)+1;
+  const el=document.getElementById('janlen');
+  if(n1===n2){ el.className='janlen'; el.innerHTML=`<b>${n1}</b> dias de cada lado`; }
+  else { el.className='janlen alerta';
+         el.innerHTML=`⚠ ${n1} dias contra ${n2} · janela diferente infla a variação`; }
+}
+$cmp.onclick=()=>{compOn=!compOn;sincComp();pinta()};
+document.getElementById('cmpModo').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  compModo=b.dataset.k; if(compModo!=='livre'){cDe=null;cAte=null;} sincComp(); pinta()};
+function mudouComp(){
+  let a=$cde.value||cDe, b=$cate.value||cAte;
+  if(a>b){const t=a;a=b;b=t;}
+  cDe=a; cAte=b; compModo='livre'; sincComp(); pinta();
+}
+$cde.onchange=mudouComp; $cate.onchange=mudouComp;
 let tq; document.getElementById('q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{busca=e.target.value.trim();pinta()},220)};
 sincroniza(); pinta();
 
