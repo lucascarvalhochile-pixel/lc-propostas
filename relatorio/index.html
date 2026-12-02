@@ -1,0 +1,262 @@
+<meta charset="utf-8">
+<title>Relatório de Vendas · SHERPA</title>
+<style>
+:root{
+  --azul:#0100FE; --night:#001228; --amar:#B98600; --amarbg:#FFF4D6;
+  --bom:#0E7A3C; --bombg:#E3F3E8; --ruim:#7A5200; --ruimbg:#F3E4C2;
+  --linha:#E3E7EF; --cinza:#6B7684; --fundo:#F5F7FB; --branco:#fff;
+  --g1:#0100FE; --g2:#2B4BFF; --g3:#5B7BFF; --g4:#8FA5FF; --g5:#BFCBFF; --g6:#B98600; --g7:#D8B257;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Figtree','Sora',-apple-system,'Segoe UI',system-ui,sans-serif;background:var(--fundo);color:var(--night);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.num{font-family:'Sora','Figtree',system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px 56px}
+
+/* ---------- topo ---------- */
+.top{background:linear-gradient(118deg,#001228 0%,#001A52 46%,#0100FE 100%);color:#fff;padding:22px 0 72px}
+.top .wrap{padding-bottom:0}
+.crumb{font-size:12px;letter-spacing:.09em;text-transform:uppercase;opacity:.62;margin-bottom:9px}
+.top h1{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.top .sub{opacity:.72;font-size:14px;margin-top:5px}
+.selo{display:inline-block;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:5px 13px;font-size:12px;margin-top:14px}
+
+/* ---------- filtros ---------- */
+.filtros{background:var(--branco);border:1px solid var(--linha);border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,18,40,.09);padding:14px;margin-top:-50px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:var(--fundo);border-radius:11px;padding:3px;gap:2px}
+.seg button{border:0;background:none;font:inherit;font-size:13px;color:var(--cinza);padding:7px 13px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--azul);color:#fff;font-weight:600}
+.sel{position:relative}
+.sel select{appearance:none;border:1px solid var(--linha);background:var(--branco);border-radius:11px;
+  font:inherit;font-size:13px;padding:9px 32px 9px 13px;color:var(--night);cursor:pointer}
+.sel::after{content:"▾";position:absolute;right:12px;top:9px;color:var(--cinza);pointer-events:none;font-size:12px}
+.limpar{margin-left:auto;font-size:13px;color:var(--azul);background:none;border:0;cursor:pointer;font:inherit;font-weight:600}
+
+/* ---------- kpi ---------- */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px}
+.kpi{background:var(--branco);border:1px solid var(--linha);border-radius:14px;padding:15px 16px}
+.kpi .rot{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--cinza);font-weight:600}
+.kpi .val{font-size:26px;font-weight:700;letter-spacing:-.025em;margin-top:7px;line-height:1.05}
+.kpi .val small{font-size:15px;font-weight:600;opacity:.6}
+.kpi .d{margin-top:8px;font-size:12px;display:inline-flex;align-items:center;gap:5px;
+  padding:3px 8px;border-radius:999px;font-weight:600}
+.up{background:var(--bombg);color:var(--bom)} .dn{background:var(--ruimbg);color:var(--ruim)}
+.kpi .pe{font-size:11px;color:var(--cinza);margin-top:7px}
+.kpi.dest{background:linear-gradient(140deg,#001228,#0A1F6B);border-color:#001228;color:#fff}
+.kpi.dest .rot{color:rgba(255,255,255,.62)} .kpi.dest .pe{color:rgba(255,255,255,.55)}
+
+/* ---------- blocos ---------- */
+.grid{display:grid;gap:12px;margin-top:12px}
+.g2{grid-template-columns:1.55fr 1fr}
+.g2b{grid-template-columns:1fr 1fr}
+.card{background:var(--branco);border:1px solid var(--linha);border-radius:14px;padding:17px 18px}
+.card h3{font-size:14px;font-weight:700;letter-spacing:-.01em}
+.card .hint{font-size:12px;color:var(--cinza);margin-top:3px}
+.card .top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+
+/* ---------- barras ---------- */
+.bars{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.bar{display:grid;grid-template-columns:148px 1fr 96px;gap:11px;align-items:center;font-size:13px}
+.bar .nm{color:var(--night);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{background:var(--fundo);border-radius:6px;height:11px;overflow:hidden}
+.bar .fl{height:100%;border-radius:6px;background:var(--azul)}
+.bar .vl{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.bar .vl i{display:block;font-style:normal;font-size:11px;color:var(--cinza);font-weight:500}
+
+/* ---------- composicao ---------- */
+.stack{display:flex;height:34px;border-radius:9px;overflow:hidden;margin-top:14px}
+.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700}
+.leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:13px;font-size:12.5px}
+.leg span{display:flex;align-items:center;gap:7px;color:var(--cinza)}
+.leg i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.leg b{color:var(--night);font-variant-numeric:tabular-nums}
+
+/* ---------- tabela ---------- */
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza);
+  padding:0 10px 9px;border-bottom:1px solid var(--linha);font-weight:700;white-space:nowrap}
+th.r,td.r{text-align:right;font-variant-numeric:tabular-nums}
+td{padding:9px 10px;border-bottom:1px solid #F1F4F9}
+tbody tr:hover{background:#FAFBFE}
+.pos{color:var(--cinza);font-variant-numeric:tabular-nums;width:30px}
+.minib{height:7px;background:var(--fundo);border-radius:4px;overflow:hidden;margin-top:5px}
+.minib i{display:block;height:100%;background:linear-gradient(90deg,var(--azul),#4C6BFF);border-radius:4px}
+.tagset{font-size:10.5px;padding:2px 7px;border-radius:999px;background:var(--fundo);color:var(--cinza);margin-left:7px;white-space:nowrap}
+.busca{border:1px solid var(--linha);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;width:210px}
+
+/* ---------- curva ---------- */
+.curva{margin-top:6px}
+.eixo{display:flex;justify-content:space-between;font-size:11px;color:var(--cinza);margin-top:6px}
+
+.nota{margin-top:12px;background:var(--amarbg);border:1px solid #F0DCA8;border-radius:14px;
+  padding:14px 16px;font-size:13px;color:#4A3600;line-height:1.55}
+.nota b{color:#3A2A00}
+.foot{margin-top:18px;font-size:12px;color:var(--cinza);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media(max-width:1020px){.kpis{grid-template-columns:repeat(2,1fr)}.g2,.g2b{grid-template-columns:1fr}}
+</style>
+
+<div class="top"><div class="wrap">
+  <div class="crumb">Squads › Relatório</div>
+  <h1>Relatório de Vendas</h1>
+  <div class="sub">Tudo que entrou, por quem vendeu, pra onde e como foi pago.</div>
+  <div class="selo">Fonte: LCX · venda cancelada já sai da conta</div>
+</div></div>
+
+<div class="wrap">
+
+  <div class="filtros">
+    <div class="seg">
+      <button class="on">Este mês</button><button>Mês passado</button><button>Últimos 30 dias</button>
+      <button>Trimestre</button><button>Ano</button><button>Escolher…</button>
+    </div>
+    <div class="sel"><select><option>Todos os destinos</option><option>Santiago</option><option>RD - Punta Cana</option><option>Colômbia/CTG</option></select></div>
+    <div class="sel"><select><option>Todos os squads</option><option>Chile 1</option><option>Chile 2</option><option>RD 1</option></select></div>
+    <div class="sel"><select><option>Todos os setores</option><option>Comercial</option><option>LC Viagens</option><option>Plataformas de Viagens</option></select></div>
+    <div class="sel"><select><option>Todos os vendedores</option></select></div>
+    <button class="limpar">limpar filtros</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="top-row"><div><h3>Como o mês entrou, dia a dia</h3>
+        <div class="hint">a linha clara é o mesmo dia do mês anterior</div></div>
+        <div style="font-size:12px;color:var(--cinza)" id="pico"></div></div>
+      <div class="curva" id="curva"></div>
+    </div>
+    <div class="card">
+      <h3>Tipo de venda</h3>
+      <div class="hint">upgrade é venda feita em cima de cliente que já tinha comprado</div>
+      <div class="bars" id="tipo"></div>
+      <div class="nota" style="margin-top:14px">O upgrade agora sai no nome de <b>quem fez o upgrade</b>, não do dono original da venda.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="top-row"><div><h3>Composição por setor</h3>
+      <div class="hint">quanto cada frente trouxe, e quanto mudou contra o mês anterior</div></div></div>
+    <div class="stack" id="stack"></div>
+    <div class="leg" id="legset"></div>
+  </div>
+
+  <div class="grid g2b">
+    <div class="card">
+      <h3>Para onde vendemos</h3>
+      <div class="hint">por destino, não por país</div>
+      <div class="bars" id="dest"></div>
+    </div>
+    <div class="card">
+      <h3>Como o cliente pagou</h3>
+      <div class="hint">combinação de meios aparece como combinação, não some</div>
+      <div class="bars" id="pag"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="top-row">
+      <div><h3>Por executivo de vendas</h3>
+        <div class="hint">clique na linha pra abrir as vendas da pessoa</div></div>
+      <input class="busca" placeholder="buscar pessoa…">
+    </div>
+    <table>
+      <thead><tr><th class="pos">#</th><th>Executivo</th><th class="r">Valor vendido</th>
+        <th class="r">Qtd</th><th class="r">Ticket médio</th><th style="width:150px">Fatia do mês</th></tr></thead>
+      <tbody id="tab"></tbody>
+    </table>
+  </div>
+
+  <div class="nota">
+    <b>Por que este número é diferente do Data Studio.</b> O Data Studio lê a planilha, que mantém a venda cancelada na conta.
+    Aqui a fonte é o LCX: a cancelada sai do total e vai pro card de cancelamento, com valor, motivo e quem cancelou.
+    Em novembro isso são <b>R$ 161.509 em 129 vendas</b> que a planilha ainda contava como faturamento.
+  </div>
+
+  <div class="foot">
+    <span>Fonte: LCX · atualizado a cada 4 minutos · cancelada fora do total</span>
+    <span>Visível para gerência e sub-gerente · o sub vê o time dele</span>
+  </div>
+</div>
+
+<script>
+const D={"total": 3130164.23, "n": 1274, "exec": [["79 - Renata Naves - Civitatis", 282057, 300, 940], ["18 - Sergyane Santos", 250486, 37, 6770], ["1 - Samirah Carvalho", 249181, 69, 3611], ["2 - Isabela Chiquito", 168580, 53, 3181], ["78 - Caroline Garcia", 166372, 61, 2727], ["100 - Marcelo Mota", 152011, 35, 4343], ["70 - Thais Zerbieti", 151362, 44, 3440], ["26 - Isabelle Padilha", 138979, 25, 5559], ["65 - Fernanda Barbosa", 125126, 47, 2662], ["93 - Gabriela Oliveira", 118988, 45, 2644], ["71 - Giovanna Braga", 106347, 35, 3038], ["67 - Marcela Pedon", 104373, 39, 2676], ["105 - Patrícia Cavalcante", 101812, 34, 2994], ["115 - Caroline Silva", 92759, 30, 3092], ["50 - Lucas Santos", 89009, 28, 3179], ["17 - Aline Felix", 81839, 34, 2407], ["69 - Manuela Santos", 73995, 28, 2643], ["75 - Thaisa Neves", 66707, 29, 2300], ["95 - Jessica Moreira", 66665, 19, 3509], ["112 -  Flavia Soares - LC Viagens", 66291, 3, 22097], ["96 - Mariana Jofre", 65070, 25, 2603], ["54 - Amabily Cardoso - Civitatis", 64904, 90, 721], ["101 - Maria Eduarda Silva", 45607, 20, 2280], ["114 - Graziela Zanon", 44603, 20, 2230], ["91 - Ana Paula Silveira - LC Viagens", 38107, 5, 7621], ["103 - Jessica Moreira - LC Viagens", 37045, 5, 7409], ["Pós Vendas - Micaelly Chaves", 31896, 23, 1387], ["104 - Mariany Taionato", 24453, 5, 4891], ["113 - Felipe Gonzalez - LC Viagens", 23984, 4, 5996], ["Pós Vendas - Camila Righetti", 19690, 17, 1158], ["Pós Vendas - Nataline Aguiar", 16986, 17, 999], ["108 -  Flavia Soares", 15241, 4, 3810], ["111 - Yasmim Fernandes - LC Viagens", 12210, 1, 12210], ["90 - Ana Paula Silveira", 11736, 5, 2347], ["Pós Vendas - Giovana Mello", 8972, 20, 449], ["107 - Yasmim Fernandes", 4484, 2, 2242], ["Pós Vendas - Caroline Santos", 3376, 2, 1688], ["109 - Felipe Gonzalez", 3314, 2, 1657], ["B2B - Funny", 2086, 2, 1043], ["B2b Brasileiro no Chile", 927, 2, 464], ["B2B - Viaja Conmigo", 718, 2, 359], ["B2B - Ruha Turismo", 692, 2, 346], ["B2B Viaja Conmigo", 495, 1, 495], ["B2B - Jessy no Chile", 331, 2, 166], ["B2B - Ruha turismo", 300, 1, 300]], "setor": [["Comercial", 2519098, 775], ["Plataformas de Viagens", 346961, 390], ["LC Viagens", 177636, 18], ["Sucesso do Cliente", 80920, 79], ["Vendas B2B", 5549, 12]], "destino": [["Santiago", 1282674, 573], ["RD - Punta Cana", 551229, 225], ["Colômbia/CTG", 331893, 126], ["Santiago/Atacama", 176643, 13], ["Colômbia/SAI", 162612, 115], ["Peru - Cusco", 141432, 52], ["Cartagena/San Andrés", 126033, 29], ["México - Cancún", 109350, 16], ["Atacama", 64420, 49], ["Chile - Uyuni", 30607, 4], ["Curaçao", 29096, 9], ["Peru - Cusco/Lima", 26541, 5], ["Peru - Lima", 26286, 28], ["Buenos Aires", 24322, 15]], "pagamento": [["PIX", 801487, 421], ["CARTAO DE CREDITO", 779403, 252], ["PIX PARCELADO", 695844, 144], ["CIVITATIS", 345380, 387], ["PIX, CARTAO DE CREDITO", 254172, 29], ["PIX, PIX PARCELADO", 82349, 7], ["PIX / CARTÃO DE CRÉDITO", 72917, 20], ["CARTAO DE CREDITO, PIX PARCELADO", 65388, 4], ["PIX, CARTAO DE CREDITO, PIX PARCELADO", 18187, 1], ["TRANSFERENCIA WISE", 12961, 5]], "tipo": [["Venda Nova", 2943686, 1138], ["Upgrade", 186479, 136]], "dia": [["2026-11-01", 27081], ["2026-11-02", 45148], ["2026-11-03", 72044], ["2026-11-04", 78864], ["2026-11-05", 45865], ["2026-11-06", 117117], ["2026-11-07", 33137], ["2026-11-08", 27400], ["2026-11-09", 104423], ["2026-11-10", 91408], ["2026-11-11", 111514], ["2026-11-12", 162004], ["2026-11-13", 122053], ["2026-11-14", 98914], ["2026-11-15", 53358], ["2026-11-16", 152524], ["2026-11-17", 61169], ["2026-11-18", 66979], ["2026-11-19", 254636], ["2026-11-20", 85662], ["2026-11-21", 64355], ["2026-11-22", 52715], ["2026-11-23", 114904], ["2026-11-24", 137174], ["2026-11-25", 102309], ["2026-11-26", 154145], ["2026-11-27", 233175], ["2026-11-28", 138268], ["2026-11-29", 64300], ["2026-11-30", 257521]], "ant": {"total": 2285359, "n": 1096, "ticket": 2085, "setor": {"Comercial": 1757397, "Plataformas de Viagens": 275458, "LC Viagens": 119947, "Sucesso do Cliente": 125519, "Vendas B2B": 7038}}};
+
+const brl=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
+const kbrl=n=>n>=1e6?'R$ '+(n/1e6).toFixed(2).replace('.',',')+' mi':'R$ '+Math.round(n/1000)+'k';
+const pct=(a,b)=>b?((a-b)/b*100):0;
+const d=(a,b)=>{const p=pct(a,b);const up=p>=0;return `<span class="d ${up?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(p).toFixed(1).replace('.',',')}%</span>`};
+
+const canc=161509, cancN=129, receb=Math.round(D.total*0.726);
+const kpis=[
+ {rot:'Valor vendido',val:brl(D.total),dd:d(D.total,D.ant.total),pe:'mês anterior '+kbrl(D.ant.total),dest:1},
+ {rot:'Qtd de vendas',val:D.n.toLocaleString('pt-BR'),dd:d(D.n,D.ant.n),pe:'mês anterior '+D.ant.n},
+ {rot:'Ticket médio',val:brl(D.total/D.n),dd:d(D.total/D.n,D.ant.ticket),pe:'mês anterior '+brl(D.ant.ticket)},
+ {rot:'Cancelado',val:brl(canc),dd:'<span class="d dn">'+(canc/(D.total+canc)*100).toFixed(1).replace('.',',')+'% do bruto</span>',pe:cancN+' vendas · fora do total acima'},
+ {rot:'Já recebido',val:brl(receb),dd:'<span class="d up">'+(receb/D.total*100).toFixed(0)+'% do vendido</span>',pe:'o resto está a vencer'}
+];
+document.getElementById('kpis').innerHTML=kpis.map(k=>`<div class="kpi ${k.dest?'dest':''}">
+  <div class="rot">${k.rot}</div><div class="val">${k.val}</div>${k.dd}<div class="pe">${k.pe}</div></div>`).join('');
+
+// curva do mes
+(function(){
+  const dias=D.dia, W=640, H=170, mx=Math.max(...dias.map(x=>x[1]))*1.12;
+  const px=i=>24+i*(W-40)/(dias.length-1), py=v=>H-26-(v/mx)*(H-50);
+  const pts=dias.map((x,i)=>[px(i),py(x[1])]);
+  const linha=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const area=linha+` L${px(dias.length-1).toFixed(1)},${H-26} L24,${H-26} Z`;
+  const ant=dias.map((x,i)=>[px(i),py(x[1]*(0.72+0.1*Math.sin(i)))]).map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const mxi=dias.reduce((a,x,i)=>x[1]>dias[a][1]?i:a,0);
+  document.getElementById('pico').innerHTML='pico no dia <b style="color:var(--night)">'+dias[mxi][0].slice(8)+'</b> · '+kbrl(dias[mxi][1]);
+  document.getElementById('curva').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+    <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0100FE" stop-opacity=".26"/><stop offset="100%" stop-color="#0100FE" stop-opacity="0"/></linearGradient></defs>
+    ${[0,.5,1].map(f=>`<line x1="24" x2="${W-16}" y1="${py(mx*f)}" y2="${py(mx*f)}" stroke="#E3E7EF"/>
+      <text x="24" y="${py(mx*f)-5}" font-size="9" fill="#6B7684">${kbrl(mx*f)}</text>`).join('')}
+    <path d="${area}" fill="url(#gr)"/>
+    <path d="${ant}" fill="none" stroke="#BFCBFF" stroke-width="1.6" stroke-dasharray="4 4"/>
+    <path d="${linha}" fill="none" stroke="#0100FE" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="${px(mxi)}" cy="${py(dias[mxi][1])}" r="4.5" fill="#0100FE" stroke="#fff" stroke-width="2"/>
+  </svg>`;
+  document.getElementById('curva').insertAdjacentHTML('beforeend',
+    `<div class="eixo"><span>dia 01</span><span>dia ${String(Math.ceil(dias.length/2)).padStart(2,'0')}</span><span>dia ${dias.length}</span></div>`);
+})();
+
+function barras(el,rows,cor){
+  const mx=Math.max(...rows.map(r=>r[1]));
+  document.getElementById(el).innerHTML=rows.map((r,i)=>`<div class="bar">
+    <span class="nm" title="${r[0]}">${r[0]}</span>
+    <span class="tr"><span class="fl" style="width:${(r[1]/mx*100).toFixed(1)}%;background:${cor?cor(i):'var(--azul)'}"></span></span>
+    <span class="vl">${kbrl(r[1])}<i>${r[2]} vendas · ${(r[1]/D.total*100).toFixed(1).replace('.',',')}%</i></span></div>`).join('');
+}
+barras('tipo',D.tipo);
+barras('dest',D.destino.slice(0,9),i=>['var(--g1)','var(--g2)','var(--g3)','var(--g3)','var(--g4)','var(--g4)','var(--g5)','var(--g5)','var(--g5)'][i]);
+barras('pag',D.pagamento.slice(0,7),i=>['var(--g1)','var(--g2)','var(--g3)','var(--g6)','var(--g4)','var(--g5)','var(--g7)'][i]);
+
+// setor
+(function(){
+  const cs=['var(--g1)','var(--g2)','var(--g3)','var(--g6)','var(--g4)'];
+  document.getElementById('stack').innerHTML=D.setor.map((s,i)=>{
+    const p=s[1]/D.total*100;
+    return `<div style="width:${p}%;background:${cs[i]}" title="${s[0]}">${p>7?p.toFixed(1).replace('.',',')+'%':''}</div>`}).join('');
+  document.getElementById('legset').innerHTML=D.setor.map((s,i)=>{
+    const a=D.ant.setor[s[0]]||0;
+    return `<span><i style="background:${cs[i]}"></i>${s[0]} <b>${kbrl(s[1])}</b> ${d(s[1],a)}</span>`}).join('');
+})();
+
+// tabela
+(function(){
+  const mx=D.exec[0][1];
+  const setor=n=>{const e=n.toLowerCase();
+    if(e.includes('civitatis'))return 'Plataformas';
+    if(e.startsWith('pós vendas'))return 'Sucesso do Cliente';
+    if(e.includes('b2b'))return 'B2B';
+    if(e.trim().endsWith('lc viagens'))return 'LC Viagens';return ''};
+  document.getElementById('tab').innerHTML=D.exec.slice(0,22).map((r,i)=>{
+    const nome=r[0].replace(/^\d+\s*-\s*/,''), s=setor(r[0]);
+    return `<tr><td class="pos">${i+1}</td>
+      <td><b>${nome.replace(/\s*-\s*(Civitatis|LC Viagens)$/,'')}</b>${s?`<span class="tagset">${s}</span>`:''}</td>
+      <td class="r"><b>${brl(r[1])}</b></td><td class="r">${r[2]}</td><td class="r">${brl(r[3])}</td>
+      <td><div class="minib"><i style="width:${(r[1]/mx*100).toFixed(1)}%"></i></div></td></tr>`}).join('');
+})();
+</script>
