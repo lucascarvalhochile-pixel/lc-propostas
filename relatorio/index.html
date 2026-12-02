@@ -251,15 +251,15 @@ function agrupa(m,dim){
    dia    = 1..31 do mês
    semana = blocos de 7 dias (1-7, 8-14, 15-21, 22-28, 29-fim)
    mês    = um ponto por mês, pra comparar ano contra ano               */
-function serie(m){
-  const lim=corte(), out=[];
+function serie(m,cap){
+  const lim=Math.min(corte(), cap||99), out=[];
   if(gran==='mes'){
     const tot=(mm)=>D.rows.filter(r=>r[0]===mm&&r[6]<=lim&&passa(r)).reduce((s,r)=>s+r[7],0);
     return [{k:'out',rot:'outubro',valor:tot(1)},{k:'nov',rot:'novembro',valor:tot(0)}];
   }
   const a=new Array(32).fill(0);
   for(const r of linhas(m)) a[r[6]]+=r[7];
-  const fim=ultimoDia(m);
+  const fim=Math.min(ultimoDia(m), cap||99);
   if(gran==='dia'){
     for(let i=1;i<=Math.min(fim,lim);i++) out.push({k:i,rot:'dia '+String(i).padStart(2,'0'),valor:a[i]});
     return out;
@@ -278,7 +278,10 @@ function serieComp(){
             {k:'nov',rot:'novembro',valor:D.aa['2026-11']}];
   }
   const m2=mesComp(); if(m2<0) return null;
-  const guarda=mes; mes=m2; const s=serie(m2); mes=guarda; return s;
+  // MESMO tamanho de janela dos dois lados. Sem isto a última semana (29–30) era
+  // comparada contra 29–31 do outro mês e inventava uma queda de 31% que não existe.
+  const cap=ultimoDia(mes);
+  const guarda=mes; mes=m2; const s=serie(m2,cap); mes=guarda; return s;
 }
 function totalComp(){
   if(comp==='none') return null;
@@ -286,7 +289,9 @@ function totalComp(){
     const filtrado=Object.values(F).some(s=>s.size)||busca||todate;
     return filtrado ? null : D.aa[D.meses[mes]];   // o ano passado só tem o total fechado
   }
-  return linhas(mesComp()).reduce((s,r)=>s+r[7],0);
+  const cap=ultimoDia(mes);
+  return D.rows.filter(r=>r[0]===mesComp() && r[6]<=Math.min(corte(),cap) && passa(r))
+               .reduce((s,r)=>s+r[7],0);
 }
 
 function toggle(dim,i){ if(i<0)return; F[dim].has(i)?F[dim].delete(i):F[dim].add(i); pinta(); }
@@ -436,7 +441,10 @@ function kpi(){
   const A=linhas(mes);
   const tA=A.reduce((s,r)=>s+r[7],0);
   const tB=totalComp();
-  const B=comp==='mom'?linhas(mesComp()):null;
+  const cap=ultimoDia(mes);
+  const B=comp==='mom'
+    ? D.rows.filter(r=>r[0]===mesComp() && r[6]<=Math.min(corte(),cap) && passa(r))
+    : null;
   const filtrado=Object.values(F).some(s=>s.size)||busca;
   const cA=D.canc[D.meses[mes]][0], cN=D.canc[D.meses[mes]][1];
   const rec=Math.round(tA*0.726);
